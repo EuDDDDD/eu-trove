@@ -4,25 +4,28 @@
  var cs=document.currentScript,BASE=(cs&&cs.src)?cs.src.replace(/[?#].*$/,'').replace(/[^\/]*$/,''):'https://euddddd.github.io/eu-trove/';
  var VER='6',ORDER=['p1','p2','p3'],ONDEMAND={'intro/takoyaki/tk_intro.mp4':'v1'};
  var CSSV=['ic_spool.png','emo_angry.webp','emo_heart.webp','emo_dizzy.webp'];
- var map={},waits={},packs={};
+ var blobs={},urls={},waits={},packs={};
+ /* <img> gets its own short-lived address that is cancelled once the picture is on screen, so the link shown in DevTools no longer opens; CSS backgrounds, the video and its poster keep a lasting one */
+ function url(nm){return urls[nm]||(urls[nm]=URL.createObjectURL(blobs[nm]));}
  function seed(n){var h=2166136261,s='EuDDDDD:'+n;for(var i=0;i!==s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h||1;}
  function unpack(name,buf){
   var u=new Uint8Array(buf),x=seed(name),n=u.length;
   for(var i=0;i!==n;i++){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;u[i]^=x&255;}
   if(u[0]!==69||u[1]!==85||u[2]!==80||u[3]!==75)throw new Error('pack '+name);
   var hl=u[4]|(u[5]<<8)|(u[6]<<16)|(u[7]<<24),head=JSON.parse(new TextDecoder().decode(u.subarray(8,8+hl))),off=8+hl;
-  head.forEach(function(e){var url=URL.createObjectURL(new Blob([u.subarray(off+e[2],off+e[2]+e[3])],{type:e[1]}));map[e[0]]=url;put(e[0],url);});
+  head.forEach(function(e){blobs[e[0]]=new Blob([u.subarray(off+e[2],off+e[2]+e[3])],{type:e[1]});put(e[0]);});
  }
- function put(nm,url){
-  if(CSSV.indexOf(nm)!==-1)document.documentElement.style.setProperty('--eu-'+nm.replace(/\.\w+$/,''),'url("'+url+'")');
+ function put(nm){
+  if(CSSV.indexOf(nm)!==-1)document.documentElement.style.setProperty('--eu-'+nm.replace(/\.\w+$/,''),'url("'+url(nm)+'")');
   var q='[data-eu="'+nm+'"],[data-eu-bg="'+nm+'"],[data-eu-poster="'+nm+'"]',els=document.querySelectorAll(q);
   for(var i=0;i!==els.length;i++)fill(els[i]);
-  (waits[nm]||[]).forEach(function(f){f(url);});delete waits[nm];
+  if(waits[nm])waits[nm].forEach(function(f){f(url(nm));});delete waits[nm];
  }
  function fill(el){
-  var a=el.getAttribute('data-eu');if(a&&map[a]&&el.getAttribute('src')!==map[a])el.src=map[a];
-  var b=el.getAttribute('data-eu-bg');if(b&&map[b])el.style.backgroundImage='url("'+map[b]+'")';
-  var c=el.getAttribute('data-eu-poster');if(c&&map[c]&&el.poster!==map[c])el.poster=map[c];
+  var a=el.getAttribute('data-eu');
+  if(a&&blobs[a]&&el.__eu!==a){el.__eu=a;var t=URL.createObjectURL(blobs[a]);var done=function(){URL.revokeObjectURL(t);el.removeEventListener('load',done);el.removeEventListener('error',done);};el.addEventListener('load',done);el.addEventListener('error',done);el.src=t;}
+  var b=el.getAttribute('data-eu-bg');if(b&&blobs[b])el.style.backgroundImage='url("'+url(b)+'")';
+  var c=el.getAttribute('data-eu-poster');if(c&&blobs[c]&&el.poster!==url(c))el.poster=url(c);
  }
  function scan(root){
   if(root.nodeType!==1)return;
@@ -34,7 +37,7 @@
   return packs[p];
  }
  window.EUPK={base:BASE,
-  get:function(nm){if(map[nm])return Promise.resolve(map[nm]);return new Promise(function(res){(waits[nm]=waits[nm]||[]).push(res);if(ONDEMAND[nm])load(ONDEMAND[nm]);});}};
+  get:function(nm){if(blobs[nm])return Promise.resolve(url(nm));return new Promise(function(res){(waits[nm]=waits[nm]||[]).push(res);if(ONDEMAND[nm])load(ONDEMAND[nm]);});}};
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes')fill(m.target);else for(var i=0;i!==m.addedNodes.length;i++)scan(m.addedNodes[i]);});})
   .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-eu','data-eu-bg','data-eu-poster']});
  ORDER.reduce(function(pr,p){return pr.then(function(){return load(p);}).catch(function(){return load(p);});},Promise.resolve());
