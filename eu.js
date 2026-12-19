@@ -25,9 +25,13 @@
   for(var i=0;i!==els.length;i++)fill(els[i]);
   if(waits[nm])waits[nm].forEach(function(f){f(url(nm));});delete waits[nm];
  }
+ /* <img> gets a short-lived address cancelled once shown (so DevTools links don't open); if the browser later has to
+    reload a hidden picture and fails, it gets a fresh short-lived address and is shown again, up to 3 times */
+ function show(el,a){var t=URL.createObjectURL(blobs[a]);var done=function(){URL.revokeObjectURL(t);el.removeEventListener('load',done);el.removeEventListener('error',done);};el.addEventListener('load',done);el.addEventListener('error',done);el.src=t;}
+ document.addEventListener('error',function(ev){var el=ev.target,a=el&&el.getAttribute&&el.getAttribute('data-eu');if(!a||el.tagName!=='IMG'||!blobs[a]||(el.__heal=(el.__heal||0)+1)>3)return;setTimeout(function(){show(el,a);},0);},true);
  function fill(el){
   var a=el.getAttribute('data-eu');
-  if(a&&blobs[a]&&el.__eu!==a){el.__eu=a;el.src=url(a);} /* one lasting address per picture: a cancelled one broke hidden pictures the browser reloaded later (12/19) */
+  if(a&&blobs[a]&&el.__eu!==a){el.__eu=a;show(el,a);}
   var b=el.getAttribute('data-eu-bg');if(b&&blobs[b])el.style.backgroundImage='url("'+url(b)+'")';
   var c=el.getAttribute('data-eu-poster');if(c&&blobs[c]&&el.poster!==url(c))el.poster=url(c);
  }
