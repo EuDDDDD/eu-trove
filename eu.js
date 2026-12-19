@@ -27,7 +27,7 @@
  }
  function fill(el){
   var a=el.getAttribute('data-eu');
-  if(a&&blobs[a]&&el.__eu!==a){el.__eu=a;var t=URL.createObjectURL(blobs[a]);var done=function(){URL.revokeObjectURL(t);el.removeEventListener('load',done);el.removeEventListener('error',done);};el.addEventListener('load',done);el.addEventListener('error',done);el.src=t;}
+  if(a&&blobs[a]&&el.__eu!==a){el.__eu=a;el.src=url(a);} /* one lasting address per picture: a cancelled one broke hidden pictures the browser reloaded later (12/19) */
   var b=el.getAttribute('data-eu-bg');if(b&&blobs[b])el.style.backgroundImage='url("'+url(b)+'")';
   var c=el.getAttribute('data-eu-poster');if(c&&blobs[c]&&el.poster!==url(c))el.poster=url(c);
  }
@@ -37,14 +37,15 @@
   var els=root.querySelectorAll('[data-eu],[data-eu-bg],[data-eu-poster]');for(var i=0;i!==els.length;i++)fill(els[i]);
  }
  function load(p){
-  if(!packs[p])packs[p]=fetch(BASE+p+'.dat?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(b){unpack(p,b);});
+  if(!packs[p])packs[p]=fetch(BASE+p+'.dat?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(b){unpack(p,b);}).catch(function(e){delete packs[p];throw e;}); /* a failed download can be tried again */
   return packs[p];
  }
  window.EUPK={base:BASE,
   get:function(nm){if(blobs[nm])return Promise.resolve(url(nm));return new Promise(function(res){(waits[nm]=waits[nm]||[]).push(res);if(ONDEMAND[nm])load(ONDEMAND[nm]);});}};
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes')fill(m.target);else for(var i=0;i!==m.addedNodes.length;i++)scan(m.addedNodes[i]);});})
   .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-eu','data-eu-bg','data-eu-poster']});
- ORDER.reduce(function(pr,p){return pr.then(function(){return load(p);}).catch(function(){return load(p);});},Promise.resolve());
+ function tryLoad(p,n){n=n||0;return load(p).catch(function(e){if(n>=3)throw e;return new Promise(function(r){setTimeout(r,1500*(n+1));}).then(function(){return tryLoad(p,n+1);});});} /* up to 3 retries, a little apart */
+ ORDER.reduce(function(pr,p){return pr.then(function(){return tryLoad(p);},function(){return tryLoad(p);});},Promise.resolve()).catch(function(){});
 })();
 (function(){
  if(document.getElementById('eu-music'))return;
