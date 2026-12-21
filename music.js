@@ -49,7 +49,7 @@ var MU_SONGS=[
  SONGS.forEach(function(s,i){
   var cov=E('span','mu-cov',[art(s)]),sl=E('span','mu-slv',[disc(s),cov]),b=E('button','mu-it',[sl]);cov.style.setProperty('--c',s.color||'#ffd98a');
   b.type='button';b.setAttribute('aria-label',s.zh+' '+s.en);b.addEventListener('click',function(){if(dragged){dragged=false;return;}if(i===cur){toggle();return;}put(i,true);});
-  b.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button===0&&i!==cur){drag={i:i,x:e.clientX,y:e.clientY,on:false};dragged=false;}});
+  b.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button===0&&(i!==cur||!held)){drag={i:i,x:e.clientX,y:e.clientY,on:false};dragged=false;}});
   row.appendChild(b);items.push(b);
   var c=E('small','',[T(s.kind[0],s.kind[1])]),n=E('span','',[T(s.zh,s.en),c]);names.appendChild(n);labs.push(n);
  });
@@ -62,15 +62,15 @@ var MU_SONGS=[
 
  /* sound: a hidden <video> so eu.js pauses the background music by itself, the same as for the site's videos */
  var v=document.createElement('video');v.setAttribute('playsinline','');v.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';v.volume=.7;box.appendChild(v);
- var cur=-1,want=false,real=false,seq=0,drag=null,dragged=false,ghost=null,seeking=false,fail=false;
+ var cur=-1,want=false,real=false,seq=0,drag=null,dragged=false,ghost=null,seeking=false,fail=false,held=false,ht=0;
  var SIL=(function(){var n=4000,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=function(o,s){for(var i=0;i!==s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));})();
  function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
  function calm(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}
  function pl(){var q=v.play();if(q&&q.catch)q.catch(function(){if(real){want=false;ui();}});}
  function ui(){
   var s=SONGS[cur],on=want;box.classList.toggle('mu-play',on);top.classList.toggle('mu-play',on);
-  go.replaceChildren(I(on?P.pause:P.play));now.replaceChildren(!s?T('唱盤空空的','Nothing on yet'):on?T(real?'播放中':'放唱片中…',real?'Now playing':'Loading…'):T('已暫停','Paused'));
-  items.forEach(function(b,i){b.classList.toggle('on',i===cur);b.classList.toggle('out',i===cur);labs[i].classList.toggle('on',i===cur);});prog();
+  go.replaceChildren(I(on?P.pause:P.play));now.replaceChildren(!s?T('唱盤空空的','Nothing on yet'):on?T(real?'播放中':'放唱片中…',real?'Now playing':'Loading…'):fail?T('載入失敗，再點一次試試','Could not load, please try again'):real&&v.ended?T('播完囉','Finished'):T('已暫停','Paused'));
+  items.forEach(function(b,i){b.classList.toggle('on',i===cur);b.classList.toggle('out',i===cur&&held);labs[i].classList.toggle('on',i===cur);});prog();
  }
  function prog(){var d=real&&isFinite(v.duration)?v.duration:0,k=d?v.currentTime/d:0;t0.textContent=fmt(real?v.currentTime:0);t1.textContent=d?fmt(d):'-:--';if(!seeking)seek.value=k*1000;seek.style.setProperty('--p',(seek.value/10)+'%');arm.style.setProperty('--a',(want&&real?28+k*18.5:3)+'deg');}
  function text(s){
@@ -89,20 +89,28 @@ var MU_SONGS=[
   i=(i+SONGS.length)%SONGS.length;var s=SONGS[i],my=++seq,old=cur,pr=plat.getBoundingClientRect(),o=items[i].querySelector('.mu-disc').getBoundingClientRect();
   var ds=plat.querySelector('.mu-disc');
   if(old>=0&&ds){fly(SONGS[old],ds.parentNode.getBoundingClientRect(),items[old].querySelector('.mu-disc').getBoundingClientRect(),480);ds.remove();var sh=plat.querySelector('.shine');if(sh)sh.remove();}
-  plat.classList.remove('has');cur=i;real=false;fail=false;want=!!play;text(s);
+  plat.classList.remove('has');cur=i;real=false;fail=false;held=true;clearTimeout(ht);want=!!play;text(s);
   if(play){v.loop=true;v.src=SIL;pl();}else{v.pause();}
   ui();
   items[i].scrollIntoView&&row.scrollTo({left:items[i].offsetLeft-row.clientWidth/2+80,behavior:'smooth'});
   var src=window.EUPK.load(s.pack).then(function(){return window.EUPK.get(s.src);});
   (play?fly(s,from||o,pr,from?260:620):Promise.resolve()).then(function(){
-   if(my!==seq)return;plat.classList.add('has');plat.appendChild(disc(s));plat.appendChild(E('span','shine'));return src;
-  }).then(function(u){if(my!==seq||!u)return;v.loop=false;v.src=u;real=true;if(want)pl();ui();}).catch(function(){if(my!==seq)return;want=false;v.pause();ui();now.replaceChildren(T('載入失敗，再點一次試試','Could not load, please try again'));fail=true;});
+   if(my!==seq)return;lay(s);return src;
+  }).then(function(u){if(my!==seq||!u)return;v.loop=false;v.src=u;real=true;if(want)pl();else if(play)home();ui();}).catch(function(){if(my!==seq)return;want=false;fail=true;v.pause();ui();home();});
  }
- function toggle(){if(!SONGS.length)return;if(cur===-1||fail){fail=false;put(Math.max(0,cur),true);return;}want=!want;if(want)pl();else v.pause();ui();}
+ function lay(s){plat.classList.add('has');plat.appendChild(disc(s));plat.appendChild(E('span','shine'));}
+ /* paused or finished: the arm lifts, then the record flies back into its sleeve; pressing play brings it out again and goes on from the same spot */
+ function home(){clearTimeout(ht);ht=setTimeout(function(){
+  var ds=plat.querySelector('.mu-disc');if(want||!held||!ds)return;var my=++seq,i=cur,a=ds.parentNode.getBoundingClientRect();
+  ds.remove();plat.querySelector('.shine').remove();plat.classList.remove('has');
+  fly(SONGS[i],a,items[i].querySelector('.mu-disc').getBoundingClientRect(),560).then(function(){if(my!==seq)return;held=false;ui();});},650);}
+ function out(){var my=++seq,s=SONGS[cur];held=true;ui();
+  fly(s,items[cur].querySelector('.mu-disc').getBoundingClientRect(),plat.getBoundingClientRect(),560).then(function(){if(my!==seq)return;lay(s);if(want)pl();else home();ui();});}
+ function toggle(){if(!SONGS.length)return;if(cur===-1||fail){fail=false;put(Math.max(0,cur),true);return;}want=!want;clearTimeout(ht);if(!want){v.pause();home();}else if(real&&!plat.classList.contains('has')){out();return;}else pl();ui();}
  function step(d){put(cur===-1?0:cur+d,true);}
  v.addEventListener('timeupdate',prog);v.addEventListener('loadedmetadata',prog);
- v.addEventListener('ended',function(){if(!real)return;if(SONGS.length-1>cur)step(1);else{want=false;ui();}});
- v.addEventListener('pause',function(){if(real&&want&&!v.ended){want=false;ui();}});
+ v.addEventListener('ended',function(){if(!real)return;if(SONGS.length-1>cur)step(1);else{want=false;ui();home();}});
+ v.addEventListener('pause',function(){if(real&&want&&!v.ended){want=false;ui();home();}});
  seek.addEventListener('input',function(){seeking=true;seek.style.setProperty('--p',(seek.value/10)+'%');});
  seek.addEventListener('change',function(){seeking=false;if(real&&v.duration)v.currentTime=seek.value/1000*v.duration;prog();});
  vol.addEventListener('input',function(){v.volume=vol.value/100;vol.style.setProperty('--p',vol.value+'%');});
@@ -114,7 +122,7 @@ var MU_SONGS=[
  window.addEventListener('pointerup',function(){if(!drag)return;var d=drag;drag=null;if(!d.on)return;var r=ghost.firstChild.getBoundingClientRect();ghost.remove();ghost=null;deck.classList.remove('over');items[d.i].classList.remove('lift');setTimeout(function(){dragged=false;},50);
   if(d.in)put(d.i,true,r);else fly(SONGS[d.i],r,items[d.i].querySelector('.mu-disc').getBoundingClientRect(),260);});
  /* leaving the music page stops the song */
- window.addEventListener('hashchange',function(){if(location.hash!=='#music'&&want){want=false;v.pause();ui();}});
+ window.addEventListener('hashchange',function(){if(location.hash!=='#music'&&want){want=false;v.pause();ui();home();}});
  /* first view: ?song=id puts that record on, waiting for a press */
  var q=(location.search.match(/[?&]song=([\w-]+)/)||[])[1],qi=-1;SONGS.forEach(function(s,i){if(s.id===q)qi=i;});
  if(qi!==-1)put(qi,false);else{h.replaceChildren(T('今天想聽哪一張？','What shall we play?'));sub.replaceChildren(T('點一下唱片，或拖到唱盤上','Tap a record, or drag it onto the deck'));p.replaceChildren();ui();}
