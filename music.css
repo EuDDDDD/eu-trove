@@ -1,0 +1,80 @@
+/* music page: turntable + record shelf (loaded by eu.js; .eu.eu keeps these rules above eu.css whichever file loads last) */
+.eu.eu .mu-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px;align-items:center;padding:18px 18px 20px}
+.eu.eu .mu-deck{position:relative;width:100%;aspect-ratio:5/4;border:3px solid var(--line);border-radius:20px;background:repeating-linear-gradient(0deg,rgba(160,104,60,.10) 0 3px,transparent 3px 13px),#f3cf9d;box-shadow:inset 0 0 0 5px #fbe6c6,inset 0 -12px 0 #dfae78,4px 5px 0 var(--shadow);transition:box-shadow .15s}
+.eu.eu .mu-deck.over{box-shadow:inset 0 0 0 5px #bfe8cf,inset 0 -12px 0 #dfae78,4px 5px 0 var(--shadow)}
+.eu.eu .mu-plat{position:absolute;left:4.5%;top:7%;height:82%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8a6f5e 0 3%,#d8c3ab 3.5% 62%,#c9b095 62.5% 67%,#efe0cb 67.5%);border:3px solid var(--line);box-shadow:3px 4px 0 rgba(110,84,68,.35)}
+.eu.eu .mu-disc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 0 34%,rgba(255,255,255,.13) 34.5% 35.5%,transparent 36% 94%,rgba(255,255,255,.12) 95%,transparent 96%),repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 4px),var(--v,#3a2d28);border:2.5px solid #2e221d;overflow:hidden}
+.eu.eu .mu-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.28) 11%,transparent 17% 50%,transparent 56%,rgba(255,255,255,.22) 61%,transparent 67%)}
+.eu.eu .mu-lab{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;overflow:hidden;border:2px solid #2e221d;background:var(--c,#ffd98a);display:block}
+.eu.eu .mu-lab img,.eu.eu .mu-lab svg,.eu.eu .mu-cov img,.eu.eu .mu-cov svg{display:block;width:100%;height:100%;object-fit:cover}
+.eu.eu .mu-disc::after{content:"";position:absolute;left:47%;top:47%;width:6%;height:6%;border-radius:50%;background:#fffdf8;border:1.5px solid #2e221d;box-sizing:border-box}
+.eu.eu .mu-plat .mu-disc{position:absolute;inset:2%;width:96%;visibility:hidden}
+.eu.eu .mu-plat .mu-disc::before{display:none}
+.eu.eu .mu-plat.has .mu-disc{visibility:visible}
+.eu.eu .mu-plat .mu-disc{animation:mu-spin 1.8s linear infinite paused}
+.eu.eu .mu-plat .shine{position:absolute;inset:2%;border-radius:50%;visibility:hidden;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.26) 11%,transparent 17% 56%,rgba(255,255,255,.2) 61%,transparent 67%);-webkit-mask:radial-gradient(circle,transparent 0 27%,#000 27.5%);mask:radial-gradient(circle,transparent 0 27%,#000 27.5%)}
+.eu.eu .mu-plat.has .shine{visibility:visible}
+.eu.eu .mu-play .mu-plat .mu-disc{animation-play-state:running}
+@keyframes mu-spin{to{transform:rotate(360deg)}}
+.eu.eu .mu-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:22px;color:#7a5a44;padding:0 8%}
+.eu.eu .mu-hint>span{background:#fff6dc;border:2px dashed var(--line);border-radius:10px;padding:4px 12px}
+.eu.eu .mu-plat.has .mu-hint{display:none}
+.eu.eu .mu-arm{position:absolute;left:80.45%;top:9%;width:11.1%;aspect-ratio:40/220;transform-origin:50% 9.09%;transform:rotate(var(--a,3deg));transition:transform .55s cubic-bezier(.4,0,.3,1);pointer-events:none;filter:drop-shadow(3px 4px 0 rgba(110,84,68,.3))}
+.eu.eu .mu-arm svg{display:block;width:100%;height:100%;overflow:visible}
+.eu.eu .mu-led{position:absolute;left:92.5%;bottom:9%;width:10px;height:10px;border-radius:50%;border:2px solid var(--line);background:#d9c3a5}
+.eu.eu .mu-play .mu-led{background:#8fdcae;box-shadow:0 0 0 3px rgba(143,220,174,.35)}
+.eu.eu .mu-go{position:absolute;left:67.5%;bottom:5.5%;width:12%;min-width:36px;aspect-ratio:1;padding:0;border:2.5px solid var(--line);border-radius:50%;background:var(--yel);box-shadow:2px 3px 0 var(--line);cursor:pointer;color:var(--head);display:flex;align-items:center;justify-content:center}
+.eu.eu .mu-go svg,.eu.eu .mu-c button svg{width:44%;height:44%;display:block}
+.eu.eu .mu-go:active{box-shadow:1px 1px 0 var(--line);translate:1px 2px}
+.eu.eu .mu-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.eu.eu .mu-now{display:inline-block;font-size:13px;letter-spacing:.1em;color:#fff;background:#e8846f;border:2px solid var(--line);border-radius:6px;padding:0 8px}
+.eu.eu .mu-info h2{margin:8px 0 0}.eu.eu .mu-info .sub{margin:0}.eu.eu .mu-info p{margin:6px 0 10px}
+.eu.eu .mu-bar{display:flex;align-items:center;gap:8px;width:100%;font-size:13px;color:var(--soft)}
+.eu.eu .mu-bar input{flex:1;min-width:0}
+.eu.eu .mu-r{-webkit-appearance:none;appearance:none;height:22px;margin:0;background:transparent;cursor:pointer}
+.eu.eu .mu-r::-webkit-slider-runnable-track{height:10px;border:2px solid var(--line);border-radius:99px;background:linear-gradient(90deg,#ffb7a6 var(--p,0%),#fff var(--p,0%))}
+.eu.eu .mu-r::-moz-range-track{height:7px;border:2px solid var(--line);border-radius:99px;background:linear-gradient(90deg,#ffb7a6 var(--p,0%),#fff var(--p,0%))}
+.eu.eu .mu-r::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border:2.5px solid var(--line);border-radius:50%;background:var(--yel)}
+.eu.eu .mu-r::-moz-range-thumb{width:12px;height:12px;border:2.5px solid var(--line);border-radius:50%;background:var(--yel)}
+.eu.eu .mu-c{display:flex;align-items:center;gap:10px;margin:8px 0 14px;width:100%}
+.eu.eu .mu-c button{flex:none;width:36px;height:36px;padding:0;border:2.5px solid var(--line);border-radius:50%;background:#fff;box-shadow:2px 2px 0 var(--line);color:var(--head);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;top:0;transition:top .12s}
+.eu.eu .mu-c button:hover{top:-2px}
+.eu.eu .mu-c .vol{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--soft)}
+.eu.eu .mu-c .vol svg{width:18px;height:18px}.eu.eu .mu-c .vol input{width:84px}
+.eu.eu .mu-info .btns{margin:0}
+.eu.eu .mu-info .btn svg{width:15px;height:15px;flex:none}
+.eu.eu button.btn{font-family:inherit;color:var(--ink);cursor:pointer;margin:0}
+.eu.eu .btn.ghost{background:#e9f1ff;border-style:dashed;box-shadow:none}
+.eu.eu .mu-shelf{width:100%;padding:0}
+.eu.eu .mu-row{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:22px 22px 0;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.eu.eu .mu-row::-webkit-scrollbar{display:none}
+.eu.eu .mu-it{flex:0 0 172px;scroll-snap-align:center;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column}
+.eu.eu .mu-slv{position:relative;display:block;width:118px;height:118px}
+.eu.eu .mu-slv .mu-disc{position:absolute;left:0;top:4px;width:110px;transform:translateX(38px);transition:transform .22s}
+.eu.eu .mu-it:hover .mu-slv .mu-disc,.eu.eu .mu-it:focus-visible .mu-slv .mu-disc{transform:translateX(50px)}
+.eu.eu .mu-it.out .mu-slv .mu-disc{visibility:hidden}
+.eu.eu .mu-cov{position:absolute;inset:0;border:3px solid var(--line);border-radius:8px;overflow:hidden;background:var(--c,#ffd98a);box-shadow:2px 0 0 rgba(46,34,29,.35)}
+.eu.eu .mu-it.on .mu-cov{border-color:#e8846f}
+.eu.eu .mu-plank{height:16px;background:#e2b27e;border-top:3px solid var(--line);border-bottom:3px solid var(--line);margin:0}
+.eu.eu .mu-shelf{overflow:hidden;background:linear-gradient(#fff6e4,#fbe9cd)}
+.eu.eu .mu-cap{display:block;width:150px;margin:0 0 0;height:20px;font-size:14.5px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--head)}
+.eu.eu .mu-names{display:flex;overflow:hidden;padding:8px 22px 14px}
+.eu.eu .mu-names>span{flex:0 0 172px;font-size:14.5px;line-height:20px;color:var(--head)}
+.eu.eu .mu-names small{display:block;font-size:13px;color:var(--soft)}
+.eu.eu .mu-names>span.on{color:#d4644c}
+.mu-fly{position:fixed;z-index:9999;pointer-events:none;margin:0!important}
+.eu.eu .mu-it.lift .mu-slv .mu-disc{visibility:hidden}
+.eu.mu-flyw{position:static;display:contents}
+.eu.eu .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.eu.eu .cat .ic.px{image-rendering:pixelated}
+@media (max-width:600px){
+ .eu.eu .mu-top{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px 14px 18px}
+ .eu.eu .mu-it,.eu.eu .mu-names>span{flex-basis:158px}
+ .eu.eu .grid.g3{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.eu.eu .mu-arm{transition:none}}
+.eu.eu .mu-no{cursor:default}
+.eu.eu .mu-soon{display:flex;align-items:center;justify-content:center;background:#fffaf1;border-style:dashed;box-shadow:none;font-size:14.5px;color:var(--soft)}
+.eu.eu .mu-names>.mu-dim{color:var(--soft)}
+.eu.eu .mu-names small{text-wrap:balance}
+.eu.eu .mu-info .btn.off img.i{filter:grayscale(1);opacity:.55}

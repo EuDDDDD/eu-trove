@@ -4,7 +4,7 @@
 (function(){
  if(window.EUPK)return;
  var cs=document.currentScript,BASE=(cs&&cs.src)?cs.src.replace(/[?#].*$/,'').replace(/[^\/]*$/,''):'https://euddddd.github.io/eu-trove/';
- var VER='7',ORDER=['p1','p2','p3'],ONDEMAND={'intro/takoyaki/tk_intro.mp4':'v1'};
+ var VER='7',ORDER=['p1','p2','p3','m1'],ONDEMAND={'intro/takoyaki/tk_intro.mp4':'v1'};
  var CSSV=['ic_spool.png','emo_angry.webp','emo_heart.webp','emo_dizzy.webp'];
  var blobs={},urls={},waits={},packs={};
  /* <img> gets its own short-lived address that is cancelled once the picture is on screen, so the link shown in DevTools no longer opens; CSS backgrounds, the video and its poster keep a lasting one */
@@ -44,7 +44,7 @@
   if(!packs[p])packs[p]=fetch(BASE+p+'.dat?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(b){unpack(p,b);}).catch(function(e){delete packs[p];throw e;}); /* a failed download can be tried again */
   return packs[p];
  }
- window.EUPK={base:BASE,
+ window.EUPK={base:BASE,load:function(p){return tryLoad(p);},
   get:function(nm){if(blobs[nm])return Promise.resolve(url(nm));return new Promise(function(res){(waits[nm]=waits[nm]||[]).push(res);if(ONDEMAND[nm])load(ONDEMAND[nm]);});}};
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes')fill(m.target);else for(var i=0;i!==m.addedNodes.length;i++)scan(m.addedNodes[i]);});})
   .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-eu','data-eu-bg','data-eu-poster']});
@@ -293,4 +293,17 @@
  document.addEventListener('ended',vidStop,true);
  document.addEventListener('volumechange',function(e){if(loud(e.target))vidPlay(e);else vidStop(e);},true);
  document.body.appendChild(b);
+})();
+/* music page: a nav button on every page, a card on the home page, and the turntable itself (music.css, music.js) */
+(function(){
+ function add(){
+  document.querySelectorAll('.eu .nav').forEach(function(n){if(n.querySelector('[href="#music"]'))return;var ab=n.querySelector('[href="#about"]');if(!ab)return;
+   var a=ab.cloneNode(true),im=a.querySelector('img');a.setAttribute('href','#music');a.className='';im.removeAttribute('src');im.setAttribute('data-eu','ic_note.png');a.querySelector('.l-zh').textContent='音樂';a.querySelector('.l-en').textContent='Music';n.insertBefore(a,ab);});
+  document.querySelectorAll('.eu .grid .cat[href="#ai"]').forEach(function(c){var g=c.parentNode;if(g.querySelector('[href="#music"]'))return;
+   var m=c.cloneNode(true),im=m.querySelector('img');m.setAttribute('href','#music');m.style.setProperty('--r','-.6deg');m.querySelector('.tape').style.setProperty('--tp','rgba(244,178,160,.78)');im.removeAttribute('src');im.setAttribute('data-eu','ic_cat_music.png');m.querySelector('.l-zh').textContent='音樂';m.querySelector('.l-en').textContent='Music';g.appendChild(m);g.classList.add('g3');});
+  if(!document.getElementById('eu-mu-css')){var l=document.createElement('link');l.id='eu-mu-css';l.rel='stylesheet';l.href=window.EUPK.base+'music.css';document.head.appendChild(l);}
+  if(document.getElementById('eu-mu')&&!document.getElementById('eu-mu-js')){var s=document.createElement('script');s.id='eu-mu-js';s.src=window.EUPK.base+'music.js';document.body.appendChild(s);}
+ }
+ add();if(window.__euMu)return;window.__euMu=1;
+ document.addEventListener('DOMContentLoaded',add);window.addEventListener('load',add);window.addEventListener('hashchange',add);
 })();
