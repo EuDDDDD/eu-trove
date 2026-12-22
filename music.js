@@ -68,9 +68,17 @@ var MU_SONGS=[
  var SIL=(function(){var n=4000,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=function(o,s){for(var i=0;i!==s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));})();
  function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
  function calm(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}
- function pl(){var q=v.play();if(q&&q.catch)q.catch(function(){if(real){want=false;ui();}});}
+ /* leaving (another browser tab, another window or another app) holds the record where it is; coming back plays on from there */
+ var off=false,bt=0;
+ function gone(){return document.hidden||!document.hasFocus();}
+ function leave(){if(want&&!off){off=true;v.pause();ui();}}
+ function back(){if(!off||gone())return;off=false;bt=Date.now();if(want&&(!real||plat.classList.contains('has')))pl();ui();}
+ window.addEventListener('blur',leave,true);window.addEventListener('focus',back,true);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else back();},true);
+ setInterval(function(){if(gone())leave();else back();},1000);/* in case the browser never reported the switch */
+ function pl(){if(gone()){off=true;v.pause();return;}off=false;var q=v.play();if(q&&q.catch)q.catch(function(){if(real&&!off&&v.paused){want=false;ui();}});}
  function ui(){
-  var s=SONGS[cur],on=want;box.classList.toggle('mu-play',on);top.classList.toggle('mu-play',on);
+  var s=SONGS[cur],on=want&&!off;box.classList.toggle('mu-play',on);top.classList.toggle('mu-play',on);
   go.replaceChildren(I(on?P.pause:P.play));now.replaceChildren(!s?T('唱盤空空的','Nothing on yet'):on?T(real?'播放中':'放唱片中…',real?'Now playing':'Loading…'):fail?T('載入失敗，再點一次試試','Could not load, please try again'):real&&v.ended?T('播完囉','Finished'):T('已暫停','Paused'));
   items.forEach(function(b,i){b.classList.toggle('on',i===cur);b.classList.toggle('out',i===cur&&held);labs[i].classList.toggle('on',i===cur);});prog();
  }
@@ -108,11 +116,11 @@ var MU_SONGS=[
   fly(SONGS[i],a,items[i].querySelector('.mu-disc').getBoundingClientRect(),560).then(function(){if(my!==seq)return;held=false;ui();});},650);}
  function out(){var my=++seq,s=SONGS[cur];held=true;ui();
   fly(s,items[cur].querySelector('.mu-disc').getBoundingClientRect(),plat.getBoundingClientRect(),560).then(function(){if(my!==seq)return;lay(s);if(want)pl();else home();ui();});}
- function toggle(){if(!SONGS.length)return;if(cur===-1||fail){fail=false;put(Math.max(0,cur),true);return;}want=!want;clearTimeout(ht);if(!want){v.pause();home();}else if(real&&!plat.classList.contains('has')){out();return;}else pl();ui();}
+ function toggle(){if(!SONGS.length)return;if(off)back();if(want&&600>Date.now()-bt)return;/* the click that brought the visitor back already resumed it */if(cur===-1||fail){fail=false;put(Math.max(0,cur),true);return;}want=!want;clearTimeout(ht);if(!want){v.pause();home();}else if(real&&!plat.classList.contains('has')){out();return;}else pl();ui();}
  function step(d){put(cur===-1?0:cur+d,true);}
  v.addEventListener('timeupdate',prog);v.addEventListener('loadedmetadata',prog);
  v.addEventListener('ended',function(){if(!real)return;if(SONGS.length-1>cur)step(1);else{want=false;ui();home();}});
- v.addEventListener('pause',function(){if(real&&want&&!v.ended){want=false;ui();home();}});
+ v.addEventListener('pause',function(){if(real&&want&&!off&&v.paused&&!v.ended){want=false;ui();home();}});
  seek.addEventListener('input',function(){seeking=true;seek.style.setProperty('--p',(seek.value/10)+'%');});
  seek.addEventListener('change',function(){seeking=false;if(real&&v.duration)v.currentTime=seek.value/1000*v.duration;prog();});
  vol.addEventListener('input',function(){v.volume=vol.value/100;vol.style.setProperty('--p',vol.value+'%');});

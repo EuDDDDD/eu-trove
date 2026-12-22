@@ -244,7 +244,9 @@
   a.src=URL.createObjectURL(new Blob([o],{type:'audio/mpeg'}));ok=true;
   if(want){want=false;go();}
  });return ready;}
- function go(){if(vidOn()){held=true;want=false;return;}if(!ok){want=true;try{a.src=SIL;var q=a.play();if(q&&q.catch)q.catch(function(){});}catch(x){}load();return;}a.play().then(function(){set(true);}).catch(function(){set(false);});}
+ /* nothing starts while the visitor is in another tab or window (slow download, a video or record that ends there): it waits for back() */
+ function gone(){return document.hidden||!document.hasFocus();}
+ function go(){if(gone()){away=true;want=false;if(!a.paused)a.pause();return;}if(vidOn()){held=true;want=false;return;}if(!ok){want=true;try{a.src=SIL;var q=a.play();if(q&&q.catch)q.catch(function(){});}catch(x){}load();return;}a.play().then(function(){set(true);}).catch(function(){set(false);});}
  setTimeout(load,1500);
  var tp=document.createElement('button');tp.id='eu-top';tp.type='button';tp.setAttribute('aria-label','回到頂端 Back to top');tp.title='TOP';document.body.appendChild(tp);
  tp.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
@@ -267,11 +269,12 @@
  var away=false;
  a.addEventListener('pause',function(){if(!away)set(false);});
  /* leaving the page pauses the music: another tab, a minimized window, or clicking into another window or app; coming back resumes it, unless the visitor had paused it themselves */
- function leave(){if(!a.paused){away=true;a.pause();}}
+ function leave(){if(!a.paused||want){away=true;want=false;a.pause();}}
  function back(){if(away&&!document.hidden&&document.hasFocus()){away=false;go();}}
  document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else back();});
  window.addEventListener('blur',leave);
  window.addEventListener('focus',back);
+ setInterval(function(){if(gone())leave();else back();},1000);/* in case the browser never reported the switch */
  var first=true;
  function kick(e){
   if(!first)return; first=false;
