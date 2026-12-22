@@ -268,7 +268,9 @@
   if(want){want=false;go();}
  });return ready;}
  /* nothing starts while the visitor is in another tab or window (slow download, a video or record that ends there): it waits for back() */
- function gone(){return document.hidden||!document.hasFocus();}
+ /* phones only go by document.hidden: in-app browsers can report no focus even while the page is on screen */
+ var TOUCH=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches);
+ function gone(){return document.hidden||(!TOUCH&&!document.hasFocus());}
  function go(){if(gone()){away=true;want=false;if(!a.paused)a.pause();return;}if(vidOn()){held=true;want=false;return;}if(!ok){want=true;try{a.src=SIL;var q=a.play();if(q&&q.catch)q.catch(function(){});}catch(x){}load();return;}a.play().then(function(){set(true);}).catch(function(){set(false);});}
  setTimeout(load,1500);
  var tp=document.createElement('button');tp.id='eu-top';tp.type='button';tp.setAttribute('aria-label','回到頂端 Back to top');tp.title='TOP';document.body.appendChild(tp);
@@ -293,21 +295,22 @@
  a.addEventListener('pause',function(){if(!away)set(false);});
  /* leaving the page pauses the music: another tab, a minimized window, or clicking into another window or app; coming back resumes it, unless the visitor had paused it themselves */
  function leave(){if(!a.paused||want){away=true;want=false;a.pause();}}
- function back(){if(away&&!document.hidden&&document.hasFocus()){away=false;go();}}
+ function back(){if(away&&!gone()){away=false;go();}}
  document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else back();});
- window.addEventListener('blur',leave);
+ window.addEventListener('blur',function(){if(!TOUCH)leave();});
  window.addEventListener('focus',back);
  setInterval(function(){if(gone())leave();else back();},1000);/* in case the browser never reported the switch */
  var first=true;
  function kick(e){
-  if(!first)return; first=false;
-  document.removeEventListener('pointerdown',kick,true);
-  document.removeEventListener('keydown',kick,true);
-  if(e&&e.target&&b.contains(e.target))return;
-  if(a.paused){go();}
+  if(!first)return;
+  if(e&&e.target&&b.contains(e.target)){unkick();return;}
+  if(navigator.userActivation&&!navigator.userActivation.isActive)return;/* a finger touching down does not count as a tap yet; lifting it does */
+  if(a.paused&&!want){go();if(held)unkick();}
  }
- document.addEventListener('pointerdown',kick,true);
- document.addEventListener('keydown',kick,true);
+ var KE=['pointerdown','pointerup','touchend','click','keydown'];
+ function unkick(){first=false;KE.forEach(function(n){document.removeEventListener(n,kick,true);});}
+ KE.forEach(function(n){document.addEventListener(n,kick,true);});
+ a.addEventListener('playing',function(){if(first)unkick();});/* keep trying until the browser really lets it play */
  /* any video on the page with its sound on: the music steps aside while it plays and comes back after */
  var held=false;
  function loud(v){return v&&v.tagName==='VIDEO'&&!v.muted&&!v.paused&&!v.ended;}

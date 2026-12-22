@@ -70,11 +70,12 @@ var MU_SONGS=[
  function calm(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}
  /* leaving (another browser tab, another window or another app) holds the record where it is; coming back plays on from there */
  var off=false,bt=0;
- function gone(){return document.hidden||!document.hasFocus();}
+ var TOUCH=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches);
+ function gone(){return document.hidden||(!TOUCH&&!document.hasFocus());}
  function leave(){if(want&&!off){off=true;v.pause();ui();}}
  function back(){if(!off||gone())return;off=false;bt=Date.now();if(want&&(!real||plat.classList.contains('has')))pl();ui();}
  /* only the window itself: a button on the page losing focus also passes through here */
- window.addEventListener('blur',function(e){if(e.target===window)leave();},true);window.addEventListener('focus',function(e){if(e.target===window)back();},true);
+ window.addEventListener('blur',function(e){if(e.target===window&&!TOUCH)leave();},true);window.addEventListener('focus',function(e){if(e.target===window)back();},true);
  document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else back();},true);
  setInterval(function(){if(gone())leave();else back();},1000);/* in case the browser never reported the switch */
  function pl(){if(gone()){off=true;v.pause();return;}off=false;var q=v.play();if(q&&q.catch)q.catch(function(){if(real&&!off&&v.paused){want=false;ui();}});}
