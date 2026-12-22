@@ -11,7 +11,9 @@ var MU_SONGS=[
   cover:'cover_verlen.webp',vinyl:'#33424d',
   lab:['#f4e6c8','#b98a3e','#2f5266','M4 0h2v1h1v1h1v4h1v2H1V6h1V2h1V1h1zM4 8.6h2V10H4z',4],
   pack:'s1',src:'song_verlen.mp3',
-  youtube:'https://youtu.be/9E00txShMo4',spotify:'',apple:''}
+  youtube:'https://youtu.be/9E00txShMo4',
+  spotify:'https://open.spotify.com/track/6v7VbRN1VPLXC0YbNMIvk7',
+  apple:'https://music.apple.com/us/album/verlen-before-we-graduate-single/6850453950'}
 ];
 (function(){
  var SONGS=MU_SONGS;
