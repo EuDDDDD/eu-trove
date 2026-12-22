@@ -339,6 +339,16 @@ document.addEventListener('play',vidPlay,true);
    var a=ab.cloneNode(true),im=a.querySelector('img');a.setAttribute('href','#music');a.className='';im.removeAttribute('src');im.setAttribute('data-eu','ic_note.png');a.querySelector('.l-zh').textContent='音樂';a.querySelector('.l-en').textContent='Music';n.insertBefore(a,ab);});
   document.querySelectorAll('.eu .grid .cat[href="#ai"]').forEach(function(c){var g=c.parentNode;if(g.querySelector('[href="#music"]'))return;
    var m=c.cloneNode(true),im=m.querySelector('img');m.setAttribute('href','#music');m.style.setProperty('--r','-.6deg');m.querySelector('.tape').style.setProperty('--tp','rgba(244,178,160,.78)');im.removeAttribute('src');im.setAttribute('data-eu','ic_cat_music.png');m.querySelector('.l-zh').textContent='音樂';m.querySelector('.l-en').textContent='Music';g.appendChild(m);g.classList.add('g3');});
+  /* Rin's card: the 鈴先看看 Embed looks for a.card, so once its button is in, the link moves from the whole card to the chat button */
+  document.querySelectorAll('.eu a.card[href*="heartbeat-app.net/characters/"]').forEach(function(c){if(c.__mv)return;c.__mv=1;
+   function mv(){var b=c.querySelector('.btns>.btn:not(.vrn-peek)');if(!b||!c.querySelector('.vrn-peek'))return false;
+    var id=c.getAttribute('href').split('/').pop(),d=document.createElement('div'),l=document.createElement('a');
+    d.className=c.className+' hop';d.style.cssText=c.style.cssText;l.className=b.className;l.target='_blank';l.rel='noopener';
+    function url(){l.href='https://heartbeat-app.net/'+(document.documentElement.classList.contains('eu-en')?'en-US':'zh-TW')+'/characters/'+id;}
+    url();['pointerenter','pointerdown','focus','click'].forEach(function(n){l.addEventListener(n,url,true);});
+    while(b.firstChild)l.appendChild(b.firstChild);b.replaceWith(l);while(c.firstChild)d.appendChild(c.firstChild);c.replaceWith(d);return true;}
+   if(!mv()){var o=new MutationObserver(function(){if(mv())o.disconnect();});o.observe(c,{childList:true,subtree:true});}});
+  if(!document.getElementById('eu-hop-css')){var hs=document.createElement('style');hs.id='eu-hop-css';hs.textContent='@media (hover:hover){.eu .card.hop:hover{top:-3px}}';document.head.appendChild(hs);}
   /* PV button on the 維倫・愛在畢業前 card */
   document.querySelectorAll('.eu .card img[data-eu="verlen_grad.webp"]').forEach(function(i){var b=i.closest('.card').querySelector('.btns');if(!b||b.querySelector('[data-eu-pv]'))return;
    var l=document.createElement('a');l.className='btn';l.href='https://vimeo.com/1257074606';l.target='_blank';l.rel='noopener';l.setAttribute('data-eu-pv','1257074606');l.innerHTML='<img class="i" data-eu="ic_play.png" alt=""><span class="l-zh">看 PV</span><span class="l-en">Watch PV</span>';b.insertBefore(l,b.firstChild);});
