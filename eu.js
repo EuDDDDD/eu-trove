@@ -365,6 +365,10 @@ document.addEventListener('play',vidPlay,true);
    var a=ab.cloneNode(true),im=a.querySelector('img');a.setAttribute('href','#music');a.className='';im.removeAttribute('src');im.setAttribute('data-eu','ic_note.png');a.querySelector('.l-zh').textContent='音樂';a.querySelector('.l-en').textContent='Music';n.insertBefore(a,ab);});
   document.querySelectorAll('.eu .grid .cat[href="#ai"]').forEach(function(c){var g=c.parentNode;if(g.querySelector('[href="#music"]'))return;
    var m=c.cloneNode(true),im=m.querySelector('img');m.setAttribute('href','#music');m.style.setProperty('--r','-.6deg');m.querySelector('.tape').style.setProperty('--tp','rgba(244,178,160,.78)');im.removeAttribute('src');im.setAttribute('data-eu','ic_cat_music.png');m.querySelector('.l-zh').textContent='音樂';m.querySelector('.l-en').textContent='Music';g.appendChild(m);g.classList.add('g3');});
+  /* AI chat page: the character cards slide sideways, the same way as the games page */
+  document.querySelectorAll('.eu .grid').forEach(function(g){if(g.querySelector('.cat')||!g.querySelector('.card'))return;
+   var w=document.createElement('div'),t=document.createElement('div');w.className='gsl';t.className='gctl';t.style.display='none';g.className='gtrk';g.parentNode.insertBefore(w,g);w.appendChild(g);w.appendChild(t);
+   [['gp','prev','‹'],['gn','next','›']].forEach(function(b){var e=document.createElement('button');e.type='button';e.className=b[0];e.setAttribute('aria-label',b[1]);e.textContent=b[2];t.appendChild(e);});g.dispatchEvent(new Event('scroll'));});
   /* Rin's card: the 鈴先看看 Embed looks for a.card, so once its button is in, the link moves from the whole card to the chat button */
   document.querySelectorAll('.eu a.card[href*="heartbeat-app.net/characters/"]').forEach(function(c){if(c.__mv)return;c.__mv=1;
    function mv(){var b=c.querySelector('.btns>.btn:not(.vrn-peek)');if(!b||!c.querySelector('.vrn-peek'))return false;
