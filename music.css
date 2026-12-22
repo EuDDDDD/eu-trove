@@ -87,10 +87,11 @@
 .lis>.eu-nt img:nth-child(1){margin-left:-16px}
 .lis>.eu-nt img:nth-child(2){margin-left:14px;width:15px;animation-delay:-1.2s}
 .lis>.eu-nt img:nth-child(3){margin-left:-2px;width:14px;animation-delay:-2.4s}
+.lis>.eu-nt img.one{width:15px}.lis>.eu-nt img.one:nth-child(n+2){width:13px}
 #eu-me>.eu-nt{top:6px}#eu-rin>.eu-nt{top:30px}#eu-bur>.eu-nt{top:-2px}
 #eu-rin.lis>.eu-nt img{animation-duration:4.1s}#eu-bur.lis>.eu-nt img{animation-duration:3.2s}
 @keyframes eu-nt{0%{opacity:0;transform:translate(0,4px)}15%{opacity:1;transform:translate(3px,-6px)}45%{transform:translate(-4px,-24px)}75%{opacity:1;transform:translate(4px,-42px)}100%{opacity:0;transform:translate(-2px,-56px)}}
-.eu-wk.lis .bob,#eu-bur.lis .bw{animation:eu-mebob 1.2s steps(1) infinite}
-#eu-rin.lis .bob{animation-delay:-.6s}#eu-bur.lis .bw{animation-delay:-.3s}
-html.eu-hold .lis>.eu-nt img,html.eu-hold .lis .bob,html.eu-hold .lis .bw{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.eu-nt{display:none}.eu-wk.lis .bob{animation:none}}
+html.eu-listen .eu-wk.lis .bob,html.eu-listen #eu-bur.lis .bw{animation:eu-mebob 1.2s steps(1) infinite}
+html.eu-listen #eu-rin.lis .bob{animation-delay:-.6s}html.eu-listen #eu-bur.lis .bw{animation-delay:-.3s}
+html.eu-hold .lis>.eu-nt img,html.eu-listen.eu-hold .eu-wk.lis .bob,html.eu-listen.eu-hold #eu-bur.lis .bw{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.eu-nt{display:none}html.eu-listen .eu-wk.lis .bob{animation:none}}

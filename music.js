@@ -73,12 +73,13 @@ var MU_SONGS=[
  function gone(){return document.hidden||!document.hasFocus();}
  function leave(){if(want&&!off){off=true;v.pause();ui();}}
  function back(){if(!off||gone())return;off=false;bt=Date.now();if(want&&(!real||plat.classList.contains('has')))pl();ui();}
- window.addEventListener('blur',leave,true);window.addEventListener('focus',back,true);
+ /* only the window itself: a button on the page losing focus also passes through here */
+ window.addEventListener('blur',function(e){if(e.target===window)leave();},true);window.addEventListener('focus',function(e){if(e.target===window)back();},true);
  document.addEventListener('visibilitychange',function(){if(document.hidden)leave();else back();},true);
  setInterval(function(){if(gone())leave();else back();},1000);/* in case the browser never reported the switch */
  function pl(){if(gone()){off=true;v.pause();return;}off=false;var q=v.play();if(q&&q.catch)q.catch(function(){if(real&&!off&&v.paused){want=false;ui();}});}
  function ui(){
-  var s=SONGS[cur],on=want&&!off;box.classList.toggle('mu-play',on);var de=document.documentElement.classList;de.toggle('eu-listen',want&&(real||de.contains('eu-listen')));de.toggle('eu-hold',off);top.classList.toggle('mu-play',on);
+  var s=SONGS[cur],on=want&&!off;box.classList.toggle('mu-play',on);var de=document.documentElement.classList;de.toggle('eu-listen',want&&(real||de.contains('eu-listen')));de.toggle('eu-hold',off&&want);top.classList.toggle('mu-play',on);
   go.replaceChildren(I(on?P.pause:P.play));now.replaceChildren(!s?T('唱盤空空的','Nothing on yet'):on?T(real?'播放中':'放唱片中…',real?'Now playing':'Loading…'):fail?T('載入失敗，再點一次試試','Could not load, please try again'):real&&v.ended?T('播完囉','Finished'):T('已暫停','Paused'));
   items.forEach(function(b,i){b.classList.toggle('on',i===cur);b.classList.toggle('out',i===cur&&held);labs[i].classList.toggle('on',i===cur);});prog();
  }
