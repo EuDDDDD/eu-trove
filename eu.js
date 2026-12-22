@@ -285,10 +285,48 @@
  /* any video on the page with its sound on: the music steps aside while it plays and comes back after */
  var held=false;
  function loud(v){return v&&v.tagName==='VIDEO'&&!v.muted&&!v.paused&&!v.ended;}
- function vidOn(){var vs=document.querySelectorAll('video');for(var i=0;i!==vs.length;i++){if(loud(vs[i]))return true;}return false;}
+ function vidOn(){if(document.querySelector('.eu-pv iframe'))return true;var vs=document.querySelectorAll('video');for(var i=0;i!==vs.length;i++){if(loud(vs[i]))return true;}return false;}
  function vidPlay(e){if(!loud(e.target))return;if(!a.paused||want){held=true;want=false;a.pause();}}
  function vidStop(e){if(!e.target||e.target.tagName!=='VIDEO')return;setTimeout(function(){if(held&&!vidOn()){held=false;go();}},150);}
- document.addEventListener('play',vidPlay,true);
+ /* links with data-eu-pv="<Vimeo id>" play in a pop-up on this page; the music waits and comes back afterwards */
+document.addEventListener('click',function(e){
+ var l=e.target.closest&&e.target.closest('a[data-eu-pv]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+ var root=document.documentElement,sw=innerWidth-root.clientWidth;
+ if(!document.getElementById('eu-pv-css')){var c=document.createElement('style');c.id='eu-pv-css';c.textContent=
+ '.eu-pv{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:26px 16px;box-sizing:border-box;background:rgba(90,70,54,.6);font-family:Cubic11,"LXGW WenKai TC","Noto Sans TC",sans-serif;animation:eupv .25s ease}'
+ +'@keyframes eupv{from{opacity:0}}'
+ +'.eu-pv .pg{position:relative;width:min(900px,100%,calc((100vh - 210px)*16/9 + 84px));box-sizing:border-box;padding:16px 24px 14px 60px;border:3px solid #6e5444;border-radius:26px 20px 28px 18px / 20px 28px 18px 26px;box-shadow:5px 6px 0 #e7c9a3;background:linear-gradient(90deg,transparent 43px,#f2b8a8 43px 45px,transparent 45px),repeating-linear-gradient(transparent 0 27px,#f3e3d0 27px 28px),#fffdf8}'
+ +'.eu-pv .ho{position:absolute;left:14px;top:34px;bottom:34px;width:15px;display:flex;flex-direction:column;justify-content:space-between}'
+ +'.eu-pv .ho i{display:block;width:15px;height:15px;box-sizing:border-box;border:2px solid #6e5444;border-radius:50%;background:#cdb9a4}'
+ +'.eu-pv .wt1,.eu-pv .wt2{position:absolute;width:104px;height:26px;z-index:2;pointer-events:none}'
+ +'.eu-pv .wt1{left:-20px;top:-9px;transform:rotate(-24deg);background:repeating-linear-gradient(90deg,rgba(244,178,160,.92) 0 9px,rgba(250,212,200,.92) 9px 18px)}'
+ +'.eu-pv .wt2{right:-22px;bottom:-7px;transform:rotate(-22deg);background:repeating-linear-gradient(90deg,rgba(170,214,190,.92) 0 9px,rgba(208,234,218,.92) 9px 18px)}'
+ +'.eu-pv .hd{display:flex;align-items:center;gap:9px;min-height:38px;margin-bottom:10px;color:#6b3f2c;font-size:19px;line-height:26px}'
+ +'.eu-pv .hd img{height:22px;width:auto}.eu-pv .hd b{flex:1;min-width:0;font-weight:400}.eu-pv .hd small{font-size:14px;color:#fff;background:#e8846f;border:2px solid #6e5444;border-radius:6px;padding:0 8px;line-height:20px}'
+ +'.eu-pv .hd button{flex:none;width:38px;height:38px;padding:0;border:2.5px solid #6e5444;border-radius:50%;background:#fff;box-shadow:2px 2px 0 #6e5444;cursor:pointer;display:flex;align-items:center;justify-content:center}'
+ +'.eu-pv .hd button:hover,.eu-pv .hd button:focus-visible{background:#ffd98a;outline:none}'
+ +'.eu-pv .ph{position:relative;border:3px solid #6e5444;border-radius:14px 10px 13px 9px / 10px 14px 9px 13px;background:#2e221d;box-shadow:3px 4px 0 rgba(231,201,163,.9);overflow:hidden;aspect-ratio:16/9}'
+ +'.eu-pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
+ +'.eu-pv .ft{display:flex;align-items:center;gap:8px;margin:12px 84px 0 2px;min-height:24px;font-size:15px;line-height:24px;color:#a07b62}.eu-pv .ft img{height:20px;width:auto}'
+ +'@media (max-width:600px){.eu-pv{padding:26px 10px}.eu-pv .pg{padding:14px 12px 12px 34px;background:linear-gradient(90deg,transparent 25px,#f2b8a8 25px 27px,transparent 27px),repeating-linear-gradient(transparent 0 27px,#f3e3d0 27px 28px),#fffdf8}.eu-pv .ho{left:7px;width:11px}.eu-pv .ho i{width:11px;height:11px}.eu-pv .hd{font-size:16px;gap:7px}.eu-pv .wt1,.eu-pv .wt2{width:74px;height:21px}.eu-pv .wt1{left:-7px}.eu-pv .wt2{right:-6px}.eu-pv .ft{margin-right:52px;font-size:13px}}'
+ +'@media (max-height:480px){.eu-pv{padding:8px}.eu-pv .ft{display:none}.eu-pv .pg{width:min(100%,calc((100vh - 100px)*16/9 + 84px))}}'
+ +'@media (prefers-reduced-motion:reduce){.eu-pv{animation:none}}';document.head.appendChild(c);}
+ var en=root.classList.contains('eu-en');function N(t,cl,p){var x=document.createElement(t);if(cl)x.className=cl;p.appendChild(x);return x;}function G(n,p){var g=N('img','',p);g.setAttribute('data-eu',n);g.alt='';}
+ var o=N('div','eu-pv',document.body);o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','PV');
+ var b=N('div','pg',o);N('span','wt1',b);N('span','wt2',b);var ho=N('span','ho',b);for(var n=0;n<6;n++)N('i','',ho);
+ var hd=N('div','hd',b);N('small','',hd).textContent='PV';N('b','',hd).textContent=en?'Verlen · Before We Graduate':'維倫・愛在畢業前';
+ var x=N('button','',hd);x.type='button';x.setAttribute('aria-label','關閉 Close');
+ x.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#6e5444" stroke-width="2.5" stroke-linecap="round"/></svg>';
+ var f=N('iframe','',N('div','ph',b));f.allow='autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='Verlen・愛在畢業前｜Before We Graduate — PV';
+ f.src='https://player.vimeo.com/video/'+l.getAttribute('data-eu-pv')+'?autoplay=1&autopause=0&title=0&byline=0&portrait=0';
+ var ft=N('div','ft',b);G('ic_sparkle.png',ft);N('span','',ft).textContent=en?'One last year at Riverbell Academy.':'河鐘學院，畢業前的最後一年。';
+ function key(k){if(k.key==='Escape')shut();}
+ function shut(){o.remove();document.removeEventListener('keydown',key);window.removeEventListener('hashchange',shut);root.style.overflow='';root.style.paddingRight='';l.focus();if(held&&!vidOn()){held=false;go();}}
+ if(!a.paused||want||away){held=true;want=false;away=false;a.pause();}
+ root.style.overflow='hidden';if(sw>0)root.style.paddingRight=sw+'px';
+ x.addEventListener('click',shut);o.addEventListener('click',function(k){if(k.target===o)shut();});document.addEventListener('keydown',key);window.addEventListener('hashchange',shut);x.focus();
+});
+document.addEventListener('play',vidPlay,true);
  document.addEventListener('pause',vidStop,true);
  document.addEventListener('ended',vidStop,true);
  document.addEventListener('volumechange',function(e){if(loud(e.target))vidPlay(e);else vidStop(e);},true);
@@ -301,6 +339,9 @@
    var a=ab.cloneNode(true),im=a.querySelector('img');a.setAttribute('href','#music');a.className='';im.removeAttribute('src');im.setAttribute('data-eu','ic_note.png');a.querySelector('.l-zh').textContent='音樂';a.querySelector('.l-en').textContent='Music';n.insertBefore(a,ab);});
   document.querySelectorAll('.eu .grid .cat[href="#ai"]').forEach(function(c){var g=c.parentNode;if(g.querySelector('[href="#music"]'))return;
    var m=c.cloneNode(true),im=m.querySelector('img');m.setAttribute('href','#music');m.style.setProperty('--r','-.6deg');m.querySelector('.tape').style.setProperty('--tp','rgba(244,178,160,.78)');im.removeAttribute('src');im.setAttribute('data-eu','ic_cat_music.png');m.querySelector('.l-zh').textContent='音樂';m.querySelector('.l-en').textContent='Music';g.appendChild(m);g.classList.add('g3');});
+  /* PV button on the 維倫・愛在畢業前 card */
+  document.querySelectorAll('.eu .card img[data-eu="verlen_grad.webp"]').forEach(function(i){var b=i.closest('.card').querySelector('.btns');if(!b||b.querySelector('[data-eu-pv]'))return;
+   var l=document.createElement('a');l.className='btn';l.href='https://vimeo.com/1257074606';l.target='_blank';l.rel='noopener';l.setAttribute('data-eu-pv','1257074606');l.innerHTML='<img class="i" data-eu="ic_play.png" alt=""><span class="l-zh">看 PV</span><span class="l-en">Watch PV</span>';b.insertBefore(l,b.firstChild);});
   if(!document.getElementById('eu-mu-css')){var l=document.createElement('link');l.id='eu-mu-css';l.rel='stylesheet';l.href=window.EUPK.base+'music.css';document.head.appendChild(l);}
   if(document.getElementById('eu-mu')&&!document.getElementById('eu-mu-js')){var s=document.createElement('script');s.id='eu-mu-js';s.src=window.EUPK.base+'music.js';document.body.appendChild(s);}
  }
